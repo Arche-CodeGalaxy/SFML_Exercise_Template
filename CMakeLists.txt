@@ -31,6 +31,10 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
 )
 
+set(SFML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(CATCH_INSTALL_DOCS OFF CACHE BOOL "" FORCE)
+set(CATCH_INSTALL_EXTRAS OFF CACHE BOOL "" FORCE)
+
 FetchContent_MakeAvailable(SFML Catch2)
 
 add_library(exercise_lib
