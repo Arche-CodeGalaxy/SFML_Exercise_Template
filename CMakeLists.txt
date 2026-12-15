@@ -4,22 +4,19 @@ project(CodeGalaxy_SFML_Exercise LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(SFML 2.5 COMPONENTS graphics window system QUIET)
+include(FetchContent)
+set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
+set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
-if(NOT SFML_FOUND)
-    include(FetchContent)
-    set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
-    set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
-    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-
-    FetchContent_Declare(
-        SFML
-        GIT_REPOSITORY https://github.com/SFML/SFML.git
-        GIT_TAG 2.6.2
-        GIT_SHALLOW TRUE
-    )
-    FetchContent_MakeAvailable(SFML)
-endif()
+set(GITHUB_URL "https://github.com")
+FetchContent_Declare(
+    SFML
+    GIT_REPOSITORY "${GITHUB_URL}/SFML/SFML.git"
+    GIT_TAG 2.6.2
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(SFML)
 
 add_library(exercise_lib
     PlayerController.cpp

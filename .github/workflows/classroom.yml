@@ -12,15 +12,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install SFML and CMake
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ libsfml-dev
+          sudo apt-get install -y cmake g++ libudev-dev libx11-dev libxrandr-dev libxcursor-dev libgl1-mesa-dev
+
+      - name: Cache SFML build
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps
+            build/CMakeCache.txt
+          key: ${{ runner.os }}-sfml-2.6.2-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Configure and Build
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --target run_tests
+          cmake --build build --target run_tests -j$(nproc)
 
       - name: Run Unit Tests
         run: ./build/run_tests
