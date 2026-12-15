@@ -41,6 +41,5 @@ add_executable(run_tests test_runner.cpp)
 target_link_libraries(run_tests PRIVATE exercise_lib Catch2::Catch2WithMain)
 
 include(CTest)
-list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 catch_discover_tests(run_tests)

@@ -2,11 +2,14 @@
   "version": 3,
   "configurePresets": [
     {
-      "name": "windows-msvc",
+      "name": "windows-default",
       "displayName": "Windows x64 (Visual Studio)",
-      "generator": "Visual Studio 17 2022",
-      "architecture": "x64",
+      "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
