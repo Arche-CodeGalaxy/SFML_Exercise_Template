@@ -1,0 +1,26 @@
+name: CodeGalaxy SFML Autograding
+
+on:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install SFML and CMake
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libsfml-dev
+
+      - name: Configure and Build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target run_tests
+
+      - name: Run Unit Tests
+        run: ./build/run_tests

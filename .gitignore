@@ -1,0 +1,10 @@
+.vs/
+x64/
+Debug/
+Release/
+build/
+packages/
+*.user
+*.opensdf
+*.sdf
+*.suo
