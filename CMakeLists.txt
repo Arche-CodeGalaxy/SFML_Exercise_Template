@@ -5,18 +5,28 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(FetchContent)
+
 set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
 set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
-set(GITHUB_URL "https://github.com")
+set(GITHUB_BASE "https://github.com")
+
 FetchContent_Declare(
     SFML
-    GIT_REPOSITORY "${GITHUB_URL}/SFML/SFML.git"
+    GIT_REPOSITORY "${GITHUB_BASE}/SFML/SFML.git"
     GIT_TAG 2.6.2
     GIT_SHALLOW TRUE
 )
-FetchContent_MakeAvailable(SFML)
+
+FetchContent_Declare(
+    Catch2
+    GIT_REPOSITORY "${GITHUB_BASE}/catchorg/Catch2.git"
+    GIT_TAG v3.7.1
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(SFML Catch2)
 
 add_library(exercise_lib
     PlayerController.cpp
@@ -28,7 +38,9 @@ add_executable(game main.cpp)
 target_link_libraries(game PRIVATE exercise_lib)
 
 add_executable(run_tests test_runner.cpp)
-target_link_libraries(run_tests PRIVATE exercise_lib)
+target_link_libraries(run_tests PRIVATE exercise_lib Catch2::Catch2WithMain)
 
-enable_testing()
-add_test(NAME SFMLUnitTests COMMAND run_tests)
+include(CTest)
+list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
+include(Catch)
+catch_discover_tests(run_tests)

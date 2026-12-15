@@ -1,62 +1,44 @@
-#include "PlayerController.hpp"
-#include <cassert>
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <cmath>
-#include <iostream>
+#include "PlayerController.hpp"
 
-bool ApproxEqual(float a, float b, float epsilon = 0.01f)
+using Catch::Matchers::WithinAbs;
+
+TEST_CASE("Player moves straight along X axis", "[movement]")
 {
-    return std::fabs(a - b) < epsilon;
+    PlayerController player({ 100.f, 100.f }, { 50.f, 50.f }, 200.f);
+    player.Update(0.5f, { 1.f, 0.f }, { 800.f, 600.f });
+
+    REQUIRE_THAT(player.GetPosition().x, WithinAbs(200.f, 0.01f));
+    REQUIRE_THAT(player.GetPosition().y, WithinAbs(100.f, 0.01f));
 }
 
-void TestStraightMovement()
+TEST_CASE("Diagonal movement is normalized", "[movement]")
 {
-    PlayerController player({100.f, 100.f}, {50.f, 50.f}, 200.f);
-    player.Update(0.5f, {1.f, 0.f}, {800.f, 600.f});
-
-    assert(ApproxEqual(player.GetPosition().x, 200.f) && "Straight X movement failed");
-    assert(ApproxEqual(player.GetPosition().y, 100.f) && "Straight Y movement should not change");
-    std::cout << "[PASS] TestStraightMovement\n";
-}
-
-void TestDiagonalNormalization()
-{
-    PlayerController player({100.f, 100.f}, {50.f, 50.f}, 100.f);
-    player.Update(1.0f, {1.f, 1.f}, {800.f, 600.f});
+    PlayerController player({ 100.f, 100.f }, { 50.f, 50.f }, 100.f);
+    player.Update(1.0f, { 1.f, 1.f }, { 800.f, 600.f });
 
     float expectedOffset = 100.f / std::sqrt(2.f);
-    assert(ApproxEqual(player.GetPosition().x, 100.f + expectedOffset) && "Diagonal X normalization failed");
-    assert(ApproxEqual(player.GetPosition().y, 100.f + expectedOffset) && "Diagonal Y normalization failed");
-    std::cout << "[PASS] TestDiagonalNormalization\n";
+    REQUIRE_THAT(player.GetPosition().x, WithinAbs(100.f + expectedOffset, 0.01f));
+    REQUIRE_THAT(player.GetPosition().y, WithinAbs(100.f + expectedOffset, 0.01f));
 }
 
-void TestArenaClamping()
+TEST_CASE("Player position is clamped within arena bounds", "[bounds]")
 {
-    PlayerController player({760.f, 10.f}, {50.f, 50.f}, 500.f);
-    player.Update(1.0f, {1.f, -1.f}, {800.f, 600.f});
+    PlayerController player({ 760.f, 10.f }, { 50.f, 50.f }, 500.f);
+    player.Update(1.0f, { 1.f, -1.f }, { 800.f, 600.f });
 
-    assert(ApproxEqual(player.GetPosition().x, 750.f) && "Right boundary clamp failed");
-    assert(ApproxEqual(player.GetPosition().y, 0.f) && "Top boundary clamp failed");
-    std::cout << "[PASS] TestArenaClamping\n";
+    REQUIRE_THAT(player.GetPosition().x, WithinAbs(750.f, 0.01f));
+    REQUIRE_THAT(player.GetPosition().y, WithinAbs(0.f, 0.01f));
 }
 
-void TestCollisionDetection()
+TEST_CASE("Collision detection with obstacles", "[collision]")
 {
-    PlayerController player({100.f, 100.f}, {50.f, 50.f}, 100.f);
-    sf::FloatRect farObstacle({300.f, 300.f}, {50.f, 50.f});
-    sf::FloatRect overlappingObstacle({125.f, 125.f}, {50.f, 50.f});
+    PlayerController player({ 100.f, 100.f }, { 50.f, 50.f }, 100.f);
+    sf::FloatRect farObstacle({ 300.f, 300.f }, { 50.f, 50.f });
+    sf::FloatRect overlappingObstacle({ 125.f, 125.f }, { 50.f, 50.f });
 
-    assert(!player.CheckCollision(farObstacle) && "False positive collision detected");
-    assert(player.CheckCollision(overlappingObstacle) && "Overlapping collision not detected");
-    std::cout << "[PASS] TestCollisionDetection\n";
-}
-
-int main()
-{
-    std::cout << "Running CodeGalaxy SFML Validation Suite...\n";
-    TestStraightMovement();
-    TestDiagonalNormalization();
-    TestArenaClamping();
-    TestCollisionDetection();
-    std::cout << "All tests passed successfully!\n";
-    return 0;
+    REQUIRE_FALSE(player.CheckCollision(farObstacle));
+    REQUIRE(player.CheckCollision(overlappingObstacle));
 }
